@@ -1,0 +1,192 @@
+@startuml
+package music_catalog <<Folder>>{
+
+Class CatalogItem{
+
+{field}
+
+#static unsigned int last_id
+#const unsigned int item_id
+#std::string title
+#std::string artist
+#unsigned int year
+
+{method}
+
+==
+
+#void validate() const;
+
++CatalogItem(const std::string&, const std::string&, unsigned int);
++virtual ~CatalogItem() = default;
++unsigned int getItemId() const;
++const std::string& getTitle() const;
++const std::string& getArtist() const;
++unsigned int getYear() const;
++virtual void printItem(std::ostream& os = std::cout) const = 0;
++virtual void saveItem(std::ostream& os) const = 0;
++virtual std::string getType() const = 0;
++virtual unsigned int getDuration() const = 0;
++virtual void play() const = 0;
++virtual CatalogItem* clone() const = 0;
++bool operator<(const CatalogItem& other) const;
++bool operator==(const CatalogItem& other) const;
+
+}
+
+Class Track{
+
+{field}
+
+#std::string album
+#std::string genre
+#unsigned int duration
+
+{method}
+
+==
+
++Track(const std::string&, const std::string&, unsigned int, const std::string&, const std::string&, unsigned int);
++const std::string& getAlbum() const;
++const std::string& getGenre() const;
++unsigned int getDuration() const override;
++std::string getFormattedDuration() const;
++void printItem(std::ostream& os = std::cout) const override;
++void saveItem(std::ostream& os) const override;
++std::string getType() const override;
++void play() const override;
++CatalogItem* clone() const override;
+
+}
+
+Class Album{
+
+{field}
+
+#std::vector<Track> tracks
+
+{method}
+
+==
+
++Album(const std::string&, const std::string&, unsigned int);
++void addTrack(const Track& track);
++size_t getTrackCount() const;
++const Track& getTrack(size_t index) const;
++unsigned int getDuration() const override;
++void printItem(std::ostream& os = std::cout) const override;
++std::string getType() const override;
++void saveItem(std::ostream& os) const override;
++void play() const override;
++CatalogItem* clone() const override;
+
+}
+
+Class MusicCatalog{
+
+{field}
+
+-std::vector<CatalogItem*> items
+
+{method}
+
+==
+
+-void copyItems(const MusicCatalog& other);
+
++MusicCatalog();
++MusicCatalog(const MusicCatalog& other);
++MusicCatalog& operator=(const MusicCatalog& other);
++~MusicCatalog();
++void addItem(CatalogItem* item);
++const std::vector<CatalogItem*>& getItems() const;
++bool removeItem(unsigned int item_id);
++void clear();
++CatalogItem* findItem(unsigned int item_id) const;
++std::vector<CatalogItem*> findByArtist(const std::string& artist) const;
++std::vector<CatalogItem*> findByGenre(const std::string& genre) const;
++void sortByTitle();
++unsigned int getTotalDuration() const;
++size_t getSize() const;
++bool isEmpty() const;
++void printAll(std::ostream& os = std::cout) const;
+
+}
+
+abstract Class CatalogStorage{
+
+{method}
+
+==
+
++virtual ~CatalogStorage() = default;
++virtual void save(const MusicCatalog& catalog, const std::string& filename) const = 0;
++virtual void load(MusicCatalog& catalog, const std::string& filename) const = 0;
+
+}
+
+Class FileCatalogStorage{
+
+{method}
+
+==
+
++void save(const MusicCatalog& catalog, const std::string& filename) const override;
++void load(MusicCatalog& catalog, const std::string& filename) const override;
+
+}
+
+Class ItemFactory{
+
+{method}
+
+==
+
++static CatalogItem* create(const std::string& line, std::istream& in);
+
+}
+
+Class ConsoleView{
+
+{field}
+
+-MusicCatalog& catalog
+-const CatalogStorage& storage
+
+{method}
+
+==
+
+-unsigned int readNumber() const;
+-std::string readText(const std::string& prompt) const;
+-void printMenu() const;
+-void printPressed(int command) const;
+-void addTrack();
+-void addAlbum();
+-void showCatalog() const;
+-void removeItem();
+-void showItems(const std::vector<CatalogItem*>& items) const;
+-void searchByArtist() const;
+-void filterByGenre() const;
+-void playItem() const;
+-void saveCatalog() const;
+-void loadCatalog() const;
+-void handleCommand(int command);
+
++ConsoleView(MusicCatalog& catalog, const CatalogStorage& storage);
++void run();
+
+}
+
+CatalogItem<|--Track
+CatalogItem<|--Album
+Album "1"*--"0..*"Track
+MusicCatalog "1"*--"0..*"CatalogItem
+CatalogStorage<|--FileCatalogStorage
+FileCatalogStorage..>ItemFactory
+ItemFactory..>CatalogItem
+ConsoleView..>MusicCatalog
+ConsoleView..>CatalogStorage
+
+}
+@enduml
