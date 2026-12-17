@@ -9,3 +9,5 @@ OUTPUT_DIRECTORY = ./docs
 INPUT = ./MusicCatalog/CatalogItem.hpp ./MusicCatalog/Track.hpp ./MusicCatalog/Album.hpp ./MusicCatalog/MusicCatalog.hpp ./MusicCatalog/CatalogStorage.hpp ./MusicCatalog/FileCatalogStorage.hpp ./MusicCatalog/ItemFactory.hpp ./MusicCatalog/ConsoleView.hpp
 
 RECURSIVE = NO
+HTML_OUTPUT = .
+GENERATE_LATEX = NO
